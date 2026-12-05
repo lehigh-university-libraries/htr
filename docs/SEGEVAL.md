@@ -188,7 +188,7 @@ preserved. Markdown normalization covers headings, emphasis, inline/fenced code,
 list/quote prefixes, links, image syntax, HTML tags/entities and math delimiters.
 It is a text transformation, not a complete Markdown renderer or sanitizer.
 
-No model-specific presets are shipped for evaluate-first or ruled-out models.
+Explicit evaluate-first presets are documented in [OCR model evaluations](OCR_MODELS.md); they do not imply production approval.
 For open-model handwriting comparisons, ROADMAP §2 records Qwen3-VL 8B as the
 best open model in METATR; use the existing `ollama` provider to evaluate it.
 

@@ -180,9 +180,12 @@ func segmentationProvider(name, model string) (segment.Segmenter, error) {
 	return nil, fmt.Errorf("unknown segmentation provider %q", name)
 }
 func newSegmentCommand() *cobra.Command {
-	var provider, model, to string
+	var provider, model, to, preset string
 	var timeout time.Duration
 	c := &cobra.Command{Use: "segment image.jpg", Short: "Run a segmenter and export its geometry", Args: cobra.ExactArgs(1), RunE: func(c *cobra.Command, args []string) error {
+		if e := applySegmentationPreset(c, preset, &provider, &model); e != nil {
+			return e
+		}
 		s, e := segmentationProvider(provider, model)
 		if e != nil {
 			return e
@@ -200,6 +203,7 @@ func newSegmentCommand() *cobra.Command {
 		_, e = c.OutOrStdout().Write(b)
 		return e
 	}}
+	addSegmentationPreset(c, &preset)
 	c.Flags().StringVar(&provider, "provider", "kraken", "Segmentation provider")
 	c.Flags().StringVarP(&model, "model", "m", "", "Model name or local model path")
 	c.Flags().StringVar(&to, "to", "htrjson", "Output format")
@@ -208,7 +212,7 @@ func newSegmentCommand() *cobra.Command {
 }
 func newSegmentationCommand(external bool) *cobra.Command {
 	cfg := segmentationConfig{Kind: "segmentation", Profile: "generic", Directory: "./"}
-	var gtPath, hypPath, configPath, output string
+	var gtPath, hypPath, configPath, output, preset string
 	var ignored []string
 	var timeout time.Duration
 	name := "segeval"
@@ -229,6 +233,12 @@ Examples:
   htr segeval-external -c pages.csv -n kraken-blla --dir bundle
   htr segeval --provider kraken -m blla.mlmodel -c pages.csv
 `, Args: cobra.NoArgs, RunE: func(c *cobra.Command, _ []string) error {
+		if e := applySegmentationPreset(c, preset, &cfg.Provider, &cfg.Model); e != nil {
+			return e
+		}
+		if preset == "ppdoclayout-v3" && !c.Flags().Changed("level") {
+			cfg.Level = ocrpage.LevelRegion
+		}
 		if configPath != "" {
 			b, e := readBoundedFile(configPath, 16<<20)
 			if e != nil {
@@ -453,6 +463,8 @@ Examples:
 		c.Flags().StringVar(&gtPath, "gt", "", "Single ground-truth file")
 		c.Flags().StringVar(&hypPath, "segmentation", "", "Single predicted layout file")
 	} else {
+		addSegmentationPreset(c, &preset)
+		c.MarkFlagsMutuallyExclusive("preset", "config")
 		c.Flags().StringVar(&cfg.Recognizer, "recognizer", "", "Optional transcription provider for each crop")
 		c.Flags().StringVar(&cfg.RecognizerModel, "recognizer-model", "", "Recognizer model")
 		c.Flags().StringVar(&cfg.Provider, "provider", "kraken", "Segmentation provider")
