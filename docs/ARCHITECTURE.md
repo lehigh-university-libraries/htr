@@ -143,15 +143,13 @@ without I/O using registered document profiles. `pkg/segment` declares provider
 capabilities independently of the text-only `providers.Client` contract.
 `pkg/pipeline` composes segmentation and bounded crop recognition.
 
-Local providers are `kraken`, `ppdoclayout` and `layout+kraken`; cloud parsers are
-`azure-layout` and `textract`. `pkg/segment/remote` implements v2 and optional v1
+Local providers are `kraken`, `ppdoclayout` and `layout+kraken`; the cloud parser is
+`azure-layout`. `pkg/segment/remote` implements v2 and optional v1
 fallback. `pkg/mistral` and the generic OpenAI-compatible adapter produce text.
 The complete command, profile, environment and result contracts are documented
 in [SEGEVAL.md](SEGEVAL.md); selection gates remain in [ROADMAP.md](ROADMAP.md).
 
 New environment settings are `KRAKEN_SEGMENTATION_MODEL`,
 `PADDLE_LAYOUT_MODEL_DIR`, `HTR_REMOTE_SEGMENT_URL`, optional `HTR_REMOTE_TOKEN`,
-`OPENAI_COMPATIBLE_API_KEY` and `MISTRAL_API_KEY`. Azure retains `AZURE_OCR_*`;
-Textract uses the AWS SDK credential/profile chain and region configuration.
-No library constructor reads these settings, except the SDK's explicitly chosen
-standard credential-chain constructor. CLI adapters own environment access.
+`OPENAI_COMPATIBLE_API_KEY` and `MISTRAL_API_KEY`. Azure retains `AZURE_OCR_*`.
+Library constructors receive explicit settings; CLI adapters own environment access.

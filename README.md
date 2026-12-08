@@ -728,7 +728,7 @@ saved-result backfill. [ROADMAP.md](docs/ROADMAP.md) records provider selection
 criteria, benchmark evidence, and future work.
 
 Transcription evaluation also supports `mistral-ocr` (`MISTRAL_API_KEY`),
-`openai-compatible` (`--endpoint`, `--api-key-env`), `azure-layout`, and `textract`.
+`openai-compatible` (`--endpoint`, `--api-key-env`) and `azure-layout`.
 Use `--normalize markdown` with markdown output. For open-model handwriting
 comparisons, the roadmap recommends evaluating Qwen3-VL 8B via `ollama`.
 

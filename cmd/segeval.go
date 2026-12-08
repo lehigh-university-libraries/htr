@@ -26,7 +26,6 @@ import (
 	"github.com/lehigh-university-libraries/htr/pkg/segment/layoutkraken"
 	"github.com/lehigh-university-libraries/htr/pkg/segment/ppdoclayout"
 	"github.com/lehigh-university-libraries/htr/pkg/segment/remote"
-	"github.com/lehigh-university-libraries/htr/pkg/segment/textract"
 	"github.com/spf13/cobra"
 	yaml "go.yaml.in/yaml/v3"
 )
@@ -153,8 +152,6 @@ func segmentationProvider(name, model string) (segment.Segmenter, error) {
 		return &layoutkraken.Segmenter{Layout: ppdoclayout.New(ppdoclayout.Options{ModelDir: os.Getenv("PADDLE_LAYOUT_MODEL_DIR")}), Lines: kraken.New(model)}, nil
 	case "azure-layout":
 		return azure.NewSegmenter(azure.LayoutOptions{Endpoint: os.Getenv("AZURE_OCR_ENDPOINT"), APIKey: func(context.Context) (string, error) { return os.Getenv("AZURE_OCR_API_KEY"), nil }})
-	case "textract":
-		return textract.NewClient(context.Background(), textract.Options{})
 	case "remote":
 		opts := remote.Options{Endpoint: os.Getenv("HTR_REMOTE_SEGMENT_URL"), V1Fallback: true}
 		if token := os.Getenv("HTR_REMOTE_TOKEN"); token != "" {
@@ -642,8 +639,6 @@ func defaultSegModel(provider string) string {
 		return "PP-DocLayoutV3"
 	case "azure-layout":
 		return "prebuilt-layout"
-	case "textract":
-		return "analyze-document"
 	}
 	return ""
 }

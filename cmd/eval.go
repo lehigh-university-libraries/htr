@@ -243,7 +243,6 @@ func init() {
 	providerRegistry.Register(mistral.New())
 	providerRegistry.Register(&kraken.Provider{})
 	providerRegistry.Register(groundedProvider{"azure-layout"})
-	providerRegistry.Register(groundedProvider{"textract"})
 	providerRegistry.Register(azure.New())
 	providerRegistry.Register(claude.New())
 	providerRegistry.Register(gemini.New())
@@ -256,7 +255,7 @@ func init() {
 	RootCmd.AddCommand(costCmd)
 
 	// Eval command flags
-	evalCmd.Flags().StringVar(&evalProvider, "provider", "openai", "Provider: openai, openai-compatible, azure, azure-layout, textract, mistral-ocr, kraken, claude, gemini, ollama")
+	evalCmd.Flags().StringVar(&evalProvider, "provider", "openai", "Provider: openai, openai-compatible, azure, azure-layout, mistral-ocr, kraken, claude, gemini, ollama")
 	evalCmd.Flags().StringVarP(&evalModel, "model", "m", "", "Model to use (uses the selected provider default)")
 	evalCmd.Flags().StringVarP(&evalPrompt, "prompt", "p", "", "Prompt to send to the provider")
 	evalCmd.Flags().Float64VarP(&evalTemperature, "temperature", "t", 0.0, "Temperature for API")

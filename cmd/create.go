@@ -125,8 +125,6 @@ func getDefaultModel(providerName string) string {
 		return "mistral-ocr-latest"
 	case "azure-layout":
 		return "prebuilt-layout"
-	case "textract":
-		return "analyze-document"
 	case "openai":
 		if model := os.Getenv("OPENAI_MODEL"); model != "" {
 			return model

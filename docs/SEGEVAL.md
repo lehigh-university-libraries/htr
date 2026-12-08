@@ -128,7 +128,6 @@ existing export goldens are copied unchanged and checked byte for byte.
 | `ppdoclayout` | typed regions, optional polygons | Installed `paddleocr`; `PADDLE_LAYOUT_MODEL_DIR`; CPU by default |
 | `layout+kraken` | regions and lines | Both local tools; `newspapers` is an alias |
 | `azure-layout` | regions, lines, words, tables | `AZURE_OCR_ENDPOINT`, `AZURE_OCR_API_KEY` |
-| `textract` | regions, lines, words, tables, key/value references | AWS SDK standard credential chain and region |
 | `remote` | service-declared | `HTR_REMOTE_SEGMENT_URL`; optional `HTR_REMOTE_TOKEN` |
 
 PP-DocLayout native `polygon_points` is preserved when present; four-value
@@ -139,14 +138,6 @@ keeps unmatched lines in native order at the end.
 Azure uses `prebuilt-layout`, API `2024-11-30`, and the existing analyze/poll
 transport. Paragraph spans own lines; line spans own words. Table cells and
 figure regions are preserved. Images must be 50–10,000 pixels on each side.
-
-Textract uses synchronous `AnalyzeDocument`, accepts PNG/JPEG images up to
-10 MiB and 10,000 pixels per side, and preserves AWS implied layout order. SDK
-signing and credential refresh are used instead of custom SigV4 code. `LAYOUT`
-is always requested; generic/ledger add tables, form adds tables/forms/signatures,
-and letter adds signatures. SDK errors are redacted. An injected SDK API owns
-its transport policy; the default SDK client bounds response bytes and rejects
-redirects. PDF/TIFF inputs are not exposed by this image-oriented client.
 
 Remote v2 uses multipart `POST /v2/segment` with `image`, `model`, and JSON
 `hints`, returning htr JSON. `GET /v2/capabilities?model=...` declares geometry.
