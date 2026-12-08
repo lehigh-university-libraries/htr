@@ -7,11 +7,13 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	sdk "github.com/aws/aws-sdk-go-v2/service/textract"
 	"github.com/aws/aws-sdk-go-v2/service/textract/types"
+	"github.com/aws/smithy-go/encoding/cbor"
 	"github.com/lehigh-university-libraries/htr/pkg/ocrpage"
 	"github.com/lehigh-university-libraries/htr/pkg/providers"
 	"github.com/lehigh-university-libraries/htr/pkg/segment"
 	"image"
 	"image/png"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -56,23 +58,42 @@ func TestParseAndFeatures(t *testing.T) {
 	}
 }
 func TestSDKPayload(t *testing.T) {
-	out := sampleOutput()
-	response := map[string]any{"AnalyzeDocumentModelVersion": "v1", "Blocks": out.Blocks}
+	var img bytes.Buffer
+	if e := png.Encode(&img, image.NewRGBA(image.Rect(0, 0, 200, 100))); e != nil {
+		t.Fatal(e)
+	}
+	response := cbor.Encode(cbor.Map{
+		"AnalyzeDocumentModelVersion": cbor.String("v1"),
+		"Blocks": cbor.List{cbor.Map{
+			"Id": cbor.String("line"), "BlockType": cbor.String("LINE"), "Text": cbor.String("été"),
+			"Geometry": cbor.Map{"BoundingBox": cbor.Map{
+				"Left": cbor.Float32(0), "Top": cbor.Float32(0), "Width": cbor.Float32(.5), "Height": cbor.Float32(.2),
+			}},
+		}},
+	})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("X-Amz-Target") != "Textract.AnalyzeDocument" || r.Header.Get("Authorization") == "" {
+		if r.Method != http.MethodPost || r.URL.Path != "/service/Textract/operation/AnalyzeDocument" || r.Header.Get("Smithy-Protocol") != "rpc-v2-cbor" || r.Header.Get("Content-Type") != "application/cbor" || r.Header.Get("Authorization") == "" {
 			t.Error("unsigned or incorrect operation")
 		}
-		var payload struct {
-			Document     struct{ Bytes []byte }
-			FeatureTypes []types.FeatureType
+		body, err := io.ReadAll(r.Body)
+		if err != nil {
+			t.Error(err)
+			return
 		}
-		if e := json.NewDecoder(r.Body).Decode(&payload); e != nil {
-			t.Error(e)
+		value, err := cbor.Decode(body)
+		if err != nil {
+			t.Error(err)
+			return
 		}
-		if len(payload.Document.Bytes) == 0 || !reflect.DeepEqual(payload.FeatureTypes, Features("form")) {
-			t.Error(payload)
+		payload, ok := value.(cbor.Map)
+		document, docOK := payload["Document"].(cbor.Map)
+		imageBytes, imageOK := document["Bytes"].(cbor.Slice)
+		features, featuresOK := payload["FeatureTypes"].(cbor.List)
+		if !ok || !docOK || !imageOK || !bytes.Equal(imageBytes, img.Bytes()) || !featuresOK || !reflect.DeepEqual(features, cbor.List{cbor.String("LAYOUT"), cbor.String("TABLES"), cbor.String("FORMS"), cbor.String("SIGNATURES")}) {
+			t.Error("incorrect document or feature types")
 		}
-		if err := json.NewEncoder(w).Encode(response); err != nil {
+		w.Header().Set("Content-Type", "application/cbor")
+		if _, err := w.Write(response); err != nil {
 			t.Error(err)
 		}
 	}))
@@ -82,10 +103,6 @@ func TestSDKPayload(t *testing.T) {
 	})}, func(o *sdk.Options) { o.BaseEndpoint = aws.String(server.URL) })
 	c, e := NewClient(context.Background(), Options{API: api})
 	if e != nil {
-		t.Fatal(e)
-	}
-	var img bytes.Buffer
-	if e = png.Encode(&img, image.NewRGBA(image.Rect(0, 0, 200, 100))); e != nil {
 		t.Fatal(e)
 	}
 	r, e := c.Segment(context.Background(), segment.Request{Image: providers.Image{Data: img.Bytes(), MediaType: "image/png"}, Hints: segment.Hints{DocumentType: "form"}})
