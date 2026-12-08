@@ -1,0 +1,122 @@
+{
+  "_note": "Reference download metadata, not an automatic downloader. Verify SHA-256 before loading. Shared projectors are required alongside quantized model files.",
+  "glm-ocr.gguf": {
+    "repo": "ggml-org/GLM-OCR-GGUF",
+    "file": "GLM-OCR-f16.gguf",
+    "sha256": "b06675e983db9593db78603b06f097e48c0cf078b37731c0a09612f4a249cf6f",
+    "size": 1785771648,
+    "group": "glm-ocr"
+  },
+  "glm-ocr.mmproj.gguf": {
+    "repo": "ggml-org/GLM-OCR-GGUF",
+    "file": "mmproj-GLM-OCR-Q8_0.gguf",
+    "sha256": "9c4b58e33e316ed142eb5dcb41abec3844d3e6e5dc361ffb782c3fa9d175141f",
+    "size": 484403648,
+    "group": "glm-ocr"
+  },
+  "chandra-ocr-2.Q8_0.gguf": {
+    "repo": "prithivMLmods/chandra-ocr-2-GGUF",
+    "file": "chandra-ocr-2.Q8_0.gguf",
+    "sha256": "6b9ae4e33d7272496267dc957158098b97988fe66198e762e0a60ed76eb4b281",
+    "size": 5157833312,
+    "group": "chandra2-q8"
+  },
+  "chandra-ocr-2.Q4_K_M.gguf": {
+    "repo": "prithivMLmods/chandra-ocr-2-GGUF",
+    "file": "chandra-ocr-2.Q4_K_M.gguf",
+    "sha256": "bde0505fda04eb1a89e122b2112e60b10c8c9697db5ca90a2e03635984f3a07d",
+    "size": 3066384992,
+    "group": "chandra2-q4"
+  },
+  "chandra-ocr-2.mmproj-f16.gguf": {
+    "repo": "prithivMLmods/chandra-ocr-2-GGUF",
+    "file": "chandra-ocr-2.mmproj-f16.gguf",
+    "sha256": "a270372d5d47a36be9fc8bd9b4ef1cd9333a4b2599b21ece9480934d055ae57f",
+    "size": 675568928,
+    "group": "chandra2"
+  },
+  "LightOnOCR-3-4B.Q8_0.gguf": {
+    "repo": "prithivMLmods/LightOnOCR-3-4B-GGUF",
+    "file": "LightOnOCR-3-4B.Q8_0.gguf",
+    "sha256": "eb9f84e81a27f1449bd1fc91eb9b9f7eeeec49bd03483af0423839bc1bf5ffd4",
+    "size": 4482403264,
+    "group": "lightonocr3-4b-q8"
+  },
+  "LightOnOCR-3-4B.Q4_K_M.gguf": {
+    "repo": "prithivMLmods/LightOnOCR-3-4B-GGUF",
+    "file": "LightOnOCR-3-4B.Q4_K_M.gguf",
+    "sha256": "65a9f78fd67102aeffa98790b3e3eeb33855ded764f94d1cdb42fd0532dda497",
+    "size": 2708804544,
+    "group": "lightonocr3-4b-q4"
+  },
+  "LightOnOCR-3-4B.mmproj-bf16.gguf": {
+    "repo": "prithivMLmods/LightOnOCR-3-4B-GGUF",
+    "file": "LightOnOCR-3-4B.mmproj-bf16.gguf",
+    "sha256": "4c4f14c8bda8cd67cf4822f99c7c57b6353fd4907cba38d5535987d0db06dd8e",
+    "size": 675569216,
+    "group": "lightonocr3-4b"
+  },
+  "OvisOCR3.f16.gguf": {
+    "repo": "mradermacher/OvisOCR3-GGUF",
+    "file": "OvisOCR3.f16.gguf",
+    "sha256": "937afba6f6cb379895f8f5425a11a6ed390bc2d6dc5cede0c7f3722b96256a26",
+    "size": 1516745248,
+    "group": "ovisocr3-f16"
+  },
+  "OvisOCR3.mmproj-f16.gguf": {
+    "repo": "mradermacher/OvisOCR3-GGUF",
+    "file": "OvisOCR3.mmproj-f16.gguf",
+    "sha256": "698d199cf44ff10f99825bbd71ad9715e03a6cf7ad041c8ec1db979bfce905cd",
+    "size": 204987136,
+    "group": "ovisocr3"
+  },
+  "Qwen3.5-4B-Q8_0.gguf": {
+    "repo": "unsloth/Qwen3.5-4B-GGUF",
+    "file": "Qwen3.5-4B-Q8_0.gguf",
+    "sha256": "10cc391b403021dd11c614679d2fd92f611c3681d29e29651b717316965d61e1",
+    "size": 4482403488,
+    "group": "qwen35-4b-q8"
+  },
+  "Qwen3.5-4B.mmproj-F16.gguf": {
+    "repo": "unsloth/Qwen3.5-4B-GGUF",
+    "file": "mmproj-F16.gguf",
+    "sha256": "cd88edcf8d031894960bb0c9c5b9b7e1fea6ebee02b9f7ce925a00d12891f864",
+    "size": 672423616,
+    "group": "qwen35-4b"
+  },
+  "dots.mocr.Q8_0.gguf": {
+    "repo": "prithivMLmods/dots.mocr-GGUF",
+    "file": "dots.mocr.Q8_0.gguf",
+    "sha256": "caed947b6fdd5cecad85dc1ed7c6b0a381fad03b1934060ce840e0676d90122a",
+    "size": 1894530336,
+    "group": "dots-mocr-q8"
+  },
+  "dots.mocr.mmproj-f16.gguf": {
+    "repo": "prithivMLmods/dots.mocr-GGUF",
+    "file": "dots.mocr.mmproj-f16.gguf",
+    "sha256": "60d12edf33abe3839cc24b2dcd0002fb64591b153fd591790e7187867e9a152e",
+    "size": 2526297024,
+    "group": "dots-mocr"
+  },
+  "dots.mocr.Q4_K_M.gguf": {
+    "repo": "prithivMLmods/dots.mocr-GGUF",
+    "file": "dots.mocr.Q4_K_M.gguf",
+    "sha256": "e09f3b2a415f85e5cf7f69868d5c331abc3a9432770a7b64d12e8e6c3ab67d89",
+    "size": 1117318944,
+    "group": "dots-mocr-q4"
+  },
+  "LightOnOCR-3-1B-Q8_0.gguf": {
+    "repo": "richardyoung/LightOnOCR-3-1B-GGUF",
+    "file": "LightOnOCR-3-1B-Q8_0.gguf",
+    "revision": "85b208e3ad87ac8d022067e2a491dbd0f9beb79f",
+    "sha256": "7d59f5dddd10897cd75871b8176f12bb0397a87375a3fd688a1bfa151f3eb0e6",
+    "group": "lightonocr3-1b-q8"
+  },
+  "mmproj-LightOnOCR-3-1B-F16.gguf": {
+    "repo": "richardyoung/LightOnOCR-3-1B-GGUF",
+    "file": "mmproj-LightOnOCR-3-1B-F16.gguf",
+    "revision": "85b208e3ad87ac8d022067e2a491dbd0f9beb79f",
+    "sha256": "4395f93581407d809bf5b64a3688ead545667a652c0d13d7c13f17642e337c8c",
+    "group": "lightonocr3-1b"
+  }
+}

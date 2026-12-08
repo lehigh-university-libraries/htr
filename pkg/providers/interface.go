@@ -35,6 +35,8 @@ var responsePrefixPatterns = []*regexp.Regexp{
 
 // Config represents the configuration for a provider
 type Config struct {
+	// ImageOnly explicitly requests recognition without a text prompt.
+	ImageOnly             bool
 	Provider              string
 	Model                 string
 	Prompt                string
@@ -77,6 +79,8 @@ type Image struct {
 
 // Request is the provider-neutral input to a transcription client.
 type Request struct {
+	// ImageOnly permits an empty prompt for image-only OCR models.
+	ImageOnly   bool
 	Model       string
 	Prompt      string
 	Temperature float64
@@ -211,7 +215,7 @@ func ErrorForAuthentication(ctx context.Context, err error) *Error {
 func ValidateRequest(request Request, maxImageBytes int64) error {
 	if strings.TrimSpace(request.Model) == "" || strings.TrimSpace(request.Model) != request.Model ||
 		len(request.Model) > maxModelBytes || strings.ContainsAny(request.Model, "\r\n\x00") ||
-		strings.TrimSpace(request.Prompt) == "" || len(request.Prompt) > maxPromptBytes || strings.ContainsRune(request.Prompt, '\x00') {
+		(!request.ImageOnly && strings.TrimSpace(request.Prompt) == "") || (request.ImageOnly && request.Prompt != "") || len(request.Prompt) > maxPromptBytes || strings.ContainsRune(request.Prompt, '\x00') {
 		return NewError(ErrorInvalidRequest, 0, false, nil)
 	}
 	if request.Temperature < 0 || math.IsNaN(request.Temperature) || math.IsInf(request.Temperature, 0) {
@@ -267,6 +271,7 @@ func LegacyRequest(config Config, imagePath, imageBase64 string, maxImageBytes i
 	request := Request{
 		Model:       config.Model,
 		Prompt:      config.Prompt,
+		ImageOnly:   config.ImageOnly,
 		Temperature: config.Temperature,
 		NumCtx:      config.NumCtx,
 		Format:      config.Format,

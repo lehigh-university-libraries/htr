@@ -222,12 +222,7 @@ credential callback, injected HTTP client, timeout, polling interval and image
 ceiling. It shares the existing analyze/poll path and validates operation URLs
 against the submission origin before authorizing polls.
 
-`textract.NewClient(ctx, textract.Options{API: sdkClient})` accepts an injected
-SDK operation for application-controlled AWS configuration. Leaving `API` nil
-selects the SDK's standard credential chain. Its default transport bounds
-responses and rejects redirects; an injected API owns its own transport policy.
-SDK dependencies are intentional: credential refresh and SigV4 signing are not
-reimplemented. Both Azure Layout and Textract also implement `providers.Client`.
+Azure Layout also implements `providers.Client`.
 
 `mistral.NewClient(mistral.Options{...})` takes explicit credentials, endpoint,
 injected HTTP client and image/request/response ceilings. It returns markdown

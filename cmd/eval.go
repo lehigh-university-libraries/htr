@@ -32,6 +32,7 @@ import (
 )
 
 type EvalConfig struct {
+	ImageOnly      bool          `json:"image_only,omitempty" yaml:"image_only,omitempty"`
 	Endpoint       string        `json:"endpoint,omitempty" yaml:"endpoint,omitempty"`
 	APIKeyEnv      string        `json:"-" yaml:"-"`
 	Normalize      string        `json:"normalize,omitempty" yaml:"normalize,omitempty"`
@@ -242,7 +243,6 @@ func init() {
 	providerRegistry.Register(mistral.New())
 	providerRegistry.Register(&kraken.Provider{})
 	providerRegistry.Register(groundedProvider{"azure-layout"})
-	providerRegistry.Register(groundedProvider{"textract"})
 	providerRegistry.Register(azure.New())
 	providerRegistry.Register(claude.New())
 	providerRegistry.Register(gemini.New())
@@ -255,7 +255,7 @@ func init() {
 	RootCmd.AddCommand(costCmd)
 
 	// Eval command flags
-	evalCmd.Flags().StringVar(&evalProvider, "provider", "openai", "Provider: openai, openai-compatible, azure, azure-layout, textract, mistral-ocr, kraken, claude, gemini, ollama")
+	evalCmd.Flags().StringVar(&evalProvider, "provider", "openai", "Provider: openai, openai-compatible, azure, azure-layout, mistral-ocr, kraken, claude, gemini, ollama")
 	evalCmd.Flags().StringVarP(&evalModel, "model", "m", "", "Model to use (uses the selected provider default)")
 	evalCmd.Flags().StringVarP(&evalPrompt, "prompt", "p", "", "Prompt to send to the provider")
 	evalCmd.Flags().Float64VarP(&evalTemperature, "temperature", "t", 0.0, "Temperature for API")
@@ -276,7 +276,6 @@ func init() {
 	addProviderSpendFlags(evalCmd, &thinkingLevel, &maxOutputTokens)
 	addReasoningFlag(evalCmd, &reasoningEffort)
 
-	evalCmd.MarkFlagsRequiredTogether("csv", "prompt")
 	evalCmd.MarkFlagsMutuallyExclusive("csv", "config")
 
 	// Backfill command flags
@@ -331,6 +330,17 @@ func runEval(cmd *cobra.Command, args []string) error {
 			ThinkingLevel:         thinkingLevel,
 			MaxOutputTokens:       maxOutputTokens,
 		}
+	}
+
+	if err := applyEvalPreset(cmd, &config); err != nil {
+		return err
+	}
+
+	if config.CSVPath == "" {
+		return fmt.Errorf("--csv is required")
+	}
+	if !config.ImageOnly && strings.TrimSpace(config.Prompt) == "" {
+		return fmt.Errorf("--prompt is required without an image-only preset")
 	}
 
 	// Credentials are selected by this invocation, never by replayed YAML.
@@ -978,6 +988,7 @@ func extractTextWithProvider(config EvalConfig, imagePath, imageBase64 string) (
 	providerConfig := providers.Config{
 		BaseURL:               config.Endpoint,
 		APIKeyEnv:             config.APIKeyEnv,
+		ImageOnly:             config.ImageOnly,
 		Provider:              config.Provider,
 		Model:                 config.Model,
 		Prompt:                config.Prompt,

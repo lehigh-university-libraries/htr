@@ -1,6 +1,7 @@
 # Proposal: segmentation evaluation, multi-paradigm providers, and htr as the shared OCR library
 
-Status: **implementation-ready proposal, intended to be implemented in one pass.**
+Status: **historical proposal.** Textract support described below was removed;
+see [SEGEVAL.md](SEGEVAL.md) for the current provider list.
 Revised 2026-10-28.
 
 How to use this document:

@@ -728,6 +728,12 @@ saved-result backfill. [ROADMAP.md](docs/ROADMAP.md) records provider selection
 criteria, benchmark evidence, and future work.
 
 Transcription evaluation also supports `mistral-ocr` (`MISTRAL_API_KEY`),
-`openai-compatible` (`--endpoint`, `--api-key-env`), `azure-layout`, and `textract`.
+`openai-compatible` (`--endpoint`, `--api-key-env`) and `azure-layout`.
 Use `--normalize markdown` with markdown output. For open-model handwriting
 comparisons, the roadmap recommends evaluating Qwen3-VL 8B via `ollama`.
+
+### OCR model comparisons
+
+Run `htr eval --help` for transcription presets and `htr segment --help` or
+`htr segeval --help` for segmentation presets. The llama.cpp model configuration
+and checksums are in `config/llama-models.ini` and `config/ocr-model-weights.json`.
