@@ -242,3 +242,32 @@ func TestReasoningOutputLimitRetainsUsage(t *testing.T) {
 		t.Fatalf("result=%+v error=%v", result, err)
 	}
 }
+
+func TestImageOnlyCompatibleRequest(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body chatRequest
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Fatal(err)
+		}
+		if len(body.Messages) != 1 || len(body.Messages[0].Content) != 1 || body.Messages[0].Content[0].Type != "image_url" {
+			t.Errorf("not image-only: %+v", body)
+		}
+		_, _ = w.Write([]byte(`{"choices":[{"message":{"content":"transcript"}}]}`))
+	}))
+	defer server.Close()
+	t.Setenv("OPENAI_COMPATIBLE_API_KEY", "local-test")
+	config := providers.Config{BaseURL: server.URL, Model: "lighton", ImageOnly: true}
+	text, _, err := NewCompatible().ExtractText(context.Background(), config, "page.png", base64.StdEncoding.EncodeToString([]byte("image")))
+	if err != nil || text != "transcript" {
+		t.Fatalf("%q, %v", text, err)
+	}
+	config.ImageOnly = false
+	if _, _, err = NewCompatible().ExtractText(context.Background(), config, "page.png", base64.StdEncoding.EncodeToString([]byte("image"))); err == nil {
+		t.Fatal("empty prompt accepted without explicit image-only mode")
+	}
+	config.ImageOnly = true
+	config.Prompt = "conflicting prompt"
+	if _, _, err = NewCompatible().ExtractText(context.Background(), config, "page.png", base64.StdEncoding.EncodeToString([]byte("image"))); err == nil {
+		t.Fatal("image-only accepted with prompt")
+	}
+}

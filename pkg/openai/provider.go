@@ -156,6 +156,9 @@ func (c *Client) Extract(ctx context.Context, request providers.Request) (provid
 			},
 		}},
 	}
+	if request.ImageOnly {
+		payload.Messages[0].Content = payload.Messages[0].Content[1:]
+	}
 	if reasoningModel(request.Model) {
 		payload.ReasoningEffort = c.reasoningEffort
 		if payload.ReasoningEffort == "" {

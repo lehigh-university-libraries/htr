@@ -32,6 +32,7 @@ import (
 )
 
 type EvalConfig struct {
+	ImageOnly      bool          `json:"image_only,omitempty" yaml:"image_only,omitempty"`
 	Endpoint       string        `json:"endpoint,omitempty" yaml:"endpoint,omitempty"`
 	APIKeyEnv      string        `json:"-" yaml:"-"`
 	Normalize      string        `json:"normalize,omitempty" yaml:"normalize,omitempty"`
@@ -276,7 +277,6 @@ func init() {
 	addProviderSpendFlags(evalCmd, &thinkingLevel, &maxOutputTokens)
 	addReasoningFlag(evalCmd, &reasoningEffort)
 
-	evalCmd.MarkFlagsRequiredTogether("csv", "prompt")
 	evalCmd.MarkFlagsMutuallyExclusive("csv", "config")
 
 	// Backfill command flags
@@ -331,6 +331,17 @@ func runEval(cmd *cobra.Command, args []string) error {
 			ThinkingLevel:         thinkingLevel,
 			MaxOutputTokens:       maxOutputTokens,
 		}
+	}
+
+	if err := applyEvalPreset(cmd, &config); err != nil {
+		return err
+	}
+
+	if config.CSVPath == "" {
+		return fmt.Errorf("--csv is required")
+	}
+	if !config.ImageOnly && strings.TrimSpace(config.Prompt) == "" {
+		return fmt.Errorf("--prompt is required without an image-only preset")
 	}
 
 	// Credentials are selected by this invocation, never by replayed YAML.
@@ -978,6 +989,7 @@ func extractTextWithProvider(config EvalConfig, imagePath, imageBase64 string) (
 	providerConfig := providers.Config{
 		BaseURL:               config.Endpoint,
 		APIKeyEnv:             config.APIKeyEnv,
+		ImageOnly:             config.ImageOnly,
 		Provider:              config.Provider,
 		Model:                 config.Model,
 		Prompt:                config.Prompt,
