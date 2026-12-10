@@ -68,7 +68,7 @@ func evaluatePageClasses(ctx context.Context, client providers.Client, model, pa
 		if err != nil {
 			return fmt.Errorf("row %d: %w", line, err)
 		}
-		truth := classification.Page{row[1], row[2], row[3]}
+		truth := classification.Page{Material: row[1], Layout: row[2], Language: row[3]}
 		if row[0] == "" || !classification.Valid(truth) {
 			return fmt.Errorf("row %d: invalid image or label", line)
 		}
