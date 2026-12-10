@@ -719,6 +719,35 @@ Sources for the defaults and wire compatibility:
 [Ollama Gemma 4](https://ollama.com/library/gemma4),
 [Azure Document Intelligence](https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/whats-new).
 
+## Evaluate page classification
+
+`classify-eval` sends labeled local page images to Gemini and compares the
+returned material, layout, and language labels with a CSV. It defaults to
+`gemini-3.5-flash-lite` and uses `GEMINI_API_KEY` from the environment:
+
+```sh
+htr classify-eval --csv pages.csv > predictions.csv
+```
+
+The CSV header is `image,material,layout,language`. Image paths are relative
+to the CSV; only local files are accepted. Each image is sent to Google, so
+select material appropriate for that service. Labels are:
+
+- `material`: `printed`, `typewritten`, `manuscript`, `mixed`, `none`, `unknown`.
+  `manuscript` means handwriting of any age.
+- `layout`: `simple`, `multi_column`, `complex`, `table`, `image_only`, `unknown`
+- `language`: a lowercase ISO 639-3 code, such as `eng` or `lat`, or `mixed` or `unknown`.
+  The command checks the code's format, not whether it is an assigned ISO code.
+
+The output lists reference and predicted labels and token usage per page; a
+summary on stderr includes matches for each field. Output and thinking tokens
+are separate and both are billed. Requests run sequentially and stop on an
+error; partial results already written remain available. The five-page
+`fixtures/classification/scribe-local.csv` sample includes five images copied
+from Scribe and has provisional AI-assigned labels, not human ground truth.
+Gemini error messages are printed to stderr for CLI requests. The API key is
+redacted, but provider messages may contain other request details.
+
 ## Layout conversion and segmentation evaluation
 
 Use `htr convert`, `htr segment`, `htr segeval`, and `htr segeval-external` to

@@ -7,6 +7,8 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"strings"
@@ -47,6 +49,11 @@ type Options struct {
 	ThinkingLevel           string
 	MaxOutputTokens         int
 	OmitTemperature         bool
+	// ResponseJSONSchema requests a Gemini structured JSON response.
+	ResponseJSONSchema json.RawMessage
+	// ErrorOutput receives Gemini's error message, if provided. It can contain
+	// provider-supplied content and should be enabled only for interactive use.
+	ErrorOutput io.Writer
 }
 
 // Client is a byte-oriented Gemini transcription client.
@@ -63,6 +70,8 @@ type Client struct {
 	thinkingLevel           string
 	maxOutputTokens         int
 	omitTemperature         bool
+	responseJSONSchema      json.RawMessage
+	errorOutput             io.Writer
 }
 
 // DefaultModel is the model the CLI adapter uses when none is configured.
@@ -75,7 +84,7 @@ func IsGemini4(model string) bool {
 }
 
 // Provider is the historical CLI adapter. New integrations should use Client.
-type Provider struct{}
+type Provider struct{ ErrorOutput io.Writer }
 
 type generateRequest struct {
 	Contents         []content        `json:"contents"`
@@ -97,10 +106,12 @@ type inlineData struct {
 }
 
 type generationConfig struct {
-	Temperature     *float64        `json:"temperature,omitempty"`
-	MaxOutputTokens int             `json:"maxOutputTokens,omitempty"`
-	MediaResolution string          `json:"mediaResolution,omitempty"`
-	ThinkingConfig  *thinkingConfig `json:"thinkingConfig,omitempty"`
+	Temperature        *float64        `json:"temperature,omitempty"`
+	MaxOutputTokens    int             `json:"maxOutputTokens,omitempty"`
+	MediaResolution    string          `json:"mediaResolution,omitempty"`
+	ThinkingConfig     *thinkingConfig `json:"thinkingConfig,omitempty"`
+	ResponseMIMEType   string          `json:"responseMimeType,omitempty"`
+	ResponseJSONSchema json.RawMessage `json:"responseJsonSchema,omitempty"`
 }
 
 type thinkingConfig struct {
@@ -134,7 +145,7 @@ func NewClient(options Options) (*Client, error) {
 	}
 	parsed, err := httpclient.ParseEndpoint(endpoint)
 	if err != nil || options.APIKey == nil || !validResolution(options.MediaResolution) || !validThinkingLevel(options.ThinkingLevel) ||
-		options.MaxOutputTokens < 0 || options.MaxOutputTokens > maxOutputTokensLimit {
+		options.MaxOutputTokens < 0 || options.MaxOutputTokens > maxOutputTokensLimit || (len(options.ResponseJSONSchema) > 0 && !json.Valid(options.ResponseJSONSchema)) {
 		return nil, providers.NewError(providers.ErrorInvalidRequest, 0, false, nil)
 	}
 	return &Client{
@@ -150,6 +161,8 @@ func NewClient(options Options) (*Client, error) {
 		thinkingLevel:           options.ThinkingLevel,
 		maxOutputTokens:         options.MaxOutputTokens,
 		omitTemperature:         options.OmitTemperature,
+		responseJSONSchema:      append(json.RawMessage(nil), options.ResponseJSONSchema...),
+		errorOutput:             options.ErrorOutput,
 	}, nil
 }
 
@@ -209,6 +222,10 @@ func (c *Client) Extract(ctx context.Context, request providers.Request) (provid
 
 func (c *Client) extractOnce(ctx context.Context, endpoint, credential string, request providers.Request, mediaType, resolution string) (providers.Result, string, error) {
 	configuration := generationConfig{MediaResolution: resolution, MaxOutputTokens: c.maxOutputTokens}
+	if len(c.responseJSONSchema) > 0 {
+		configuration.ResponseMIMEType = "application/json"
+		configuration.ResponseJSONSchema = c.responseJSONSchema
+	}
 	// Gemini 4 ignores sampling parameters, so sending one only misstates the
 	// request that was actually run.
 	if !c.omitTemperature && !IsGemini4(request.Model) {
@@ -252,6 +269,26 @@ func (c *Client) extractOnce(ctx context.Context, endpoint, credential string, r
 		return providers.Result{}, "", providers.ErrorForRequest(ctx, readErr)
 	}
 	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
+		if c.errorOutput != nil {
+			var detail struct {
+				Error struct {
+					Message string `json:"message"`
+				} `json:"error"`
+			}
+			if json.Unmarshal(responseBody, &detail) == nil && detail.Error.Message != "" {
+				message := strings.ReplaceAll(detail.Error.Message, credential, "[REDACTED]")
+				message = strings.Map(func(r rune) rune {
+					if r < 32 || r == 127 {
+						return ' '
+					}
+					return r
+				}, message)
+				if len(message) > 2048 {
+					message = message[:2048] + "..."
+				}
+				_, _ = fmt.Fprintf(c.errorOutput, "Gemini error: %s\n", message)
+			}
+		}
 		return providers.Result{}, "", providers.ErrorForStatus(response.StatusCode)
 	}
 
@@ -319,6 +356,7 @@ func (p *Provider) ExtractText(ctx context.Context, config providers.Config, ima
 		IncludeThoughts:         config.Debug,
 		ThinkingLevel:           strings.ToLower(config.ThinkingLevel),
 		MaxOutputTokens:         config.MaxOutputTokens,
+		ErrorOutput:             p.ErrorOutput,
 	})
 	if err != nil {
 		return "", providers.UsageInfo{}, err

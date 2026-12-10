@@ -61,7 +61,7 @@ func runCreate(cmd *cobra.Command, args []string) error {
 	registry.Register(openai.New())
 	registry.Register(azure.New())
 	registry.Register(claude.New())
-	registry.Register(gemini.New())
+	registry.Register(&gemini.Provider{ErrorOutput: os.Stderr})
 	registry.Register(ollama.New())
 
 	// Get provider

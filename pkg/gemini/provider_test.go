@@ -1,6 +1,7 @@
 package gemini
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -15,6 +16,50 @@ import (
 )
 
 var _ providers.Client = (*Client)(nil)
+
+func TestErrorOutputShowsMessageAndRedactsCredential(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = w.Write([]byte(`{"error":{"message":"Invalid schema; key secret-key\nmore detail"}}`))
+	}))
+	defer server.Close()
+	var output bytes.Buffer
+	client, err := NewClient(Options{Endpoint: server.URL, APIKey: staticKey("secret-key"), ErrorOutput: &output})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = client.Extract(context.Background(), testRequest([]byte("image")))
+	if err == nil || strings.Contains(err.Error(), "Invalid schema") {
+		t.Fatalf("provider error lost redaction: %v", err)
+	}
+	if got := output.String(); got != "Gemini error: Invalid schema; key [REDACTED] more detail\n" {
+		t.Fatalf("diagnostic = %q", got)
+	}
+}
+
+func TestStructuredResponseSchema(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, request *http.Request) {
+		var body generateRequest
+		if err := json.NewDecoder(request.Body).Decode(&body); err != nil {
+			t.Fatal(err)
+		}
+		if body.GenerationConfig.ResponseMIMEType != "application/json" || string(body.GenerationConfig.ResponseJSONSchema) != `{"type":"object"}` {
+			t.Fatalf("schema not sent: %+v", body.GenerationConfig)
+		}
+		_, _ = w.Write([]byte(`{"candidates":[{"finishReason":"STOP","content":{"parts":[{"text":"{}"}]}}]}`))
+	}))
+	defer server.Close()
+	client, err := NewClient(Options{Endpoint: server.URL, APIKey: staticKey("key"), ResponseJSONSchema: json.RawMessage(`{"type":"object"}`)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.Extract(context.Background(), testRequest([]byte("image"))); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := NewClient(Options{APIKey: staticKey("key"), ResponseJSONSchema: json.RawMessage(`{`)}); err == nil {
+		t.Fatal("invalid schema accepted")
+	}
+}
 
 func TestClientExtractUsesHeaderCredentialAndIgnoresThoughts(t *testing.T) {
 	t.Parallel()

@@ -1,0 +1,6 @@
+image,material,layout,language
+newspaper.jpg,printed,multi_column,eng
+manuscript.png,manuscript,multi_column,lat
+printed-book.jpg,printed,simple,eng
+handwritten-letter.jpg,manuscript,simple,eng
+handwritten-journal.jpg,manuscript,simple,eng

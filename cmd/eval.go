@@ -245,7 +245,7 @@ func init() {
 	providerRegistry.Register(groundedProvider{"azure-layout"})
 	providerRegistry.Register(azure.New())
 	providerRegistry.Register(claude.New())
-	providerRegistry.Register(gemini.New())
+	providerRegistry.Register(&gemini.Provider{ErrorOutput: os.Stderr})
 	providerRegistry.Register(ollama.New())
 
 	RootCmd.AddCommand(evalCmd)
