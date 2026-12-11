@@ -50,7 +50,7 @@ func TestClassificationSampleContainsImages(t *testing.T) {
 	if err := evaluatePageClasses(context.Background(), client, "test", "../fixtures/classification/scribe-local.csv", &output, &summary); err != nil {
 		t.Fatal(err)
 	}
-	if client.calls != 5 || !strings.Contains(summary.String(), "Pages: 5;") {
+	if client.calls != 13 || !strings.Contains(summary.String(), "Pages: 13;") {
 		t.Fatalf("calls=%d summary=%q", client.calls, summary.String())
 	}
 }
